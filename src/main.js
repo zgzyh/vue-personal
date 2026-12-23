@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import App from './App.vue'
+import Root from './Root.vue'
 
 // Vuetify
 import 'vuetify/styles'
@@ -21,7 +21,6 @@ const vuetify = createVuetify({
         },
     },
 })
-const app = createApp(App);
+const app = createApp(Root);
 app.config.warnHandler = () => {};
 app.use(vuetify).mount('#app')
-

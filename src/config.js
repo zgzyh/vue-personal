@@ -154,7 +154,63 @@ const config = {
     {go:"💍 前往",img:"/img/sunshine.jpg",title:"Project 7",subtitle:"7,000 miles of wonder", text:"If you see this line, I've managed to get your attention.",url:"https://leleo.top",show:false},
     {go:"🔍 前往",img:"/img/sunshine.jpg",title:"Project 8",subtitle:"8,000 miles of wonder", text:"If you see this line, I've managed to get your attention.",url:"https://leleo.top",show:false},*/
   ],
-  
+
+  // 友情链接（/友情链接 页面）
+  friendLinks: {
+    // 自定义检测接口（可选）。若填写，提交时会 POST { domain } 到该地址，
+    // 期望返回 { title, description, logo, online }；留空则使用前端公共 CORS 代理检测。
+    detectApi: '/api/detect',
+    // 友链分类
+    categories: ['个人主页', '技术博客', '资源站点', '工具站点', '友情站点'],
+    // 种子友链（演示数据，可替换为真实友链）
+    links: [
+      {
+        name: 'WHOIS 查询',
+        url: 'https://whois.wyyzxzyg.cn',
+        logo: '',
+        description: '自己搭建的网站 WHOIS 查询工具。',
+        category: '工具站点',
+        status: 'online',
+        linkedBack: true,
+        clicks: 1,
+        updatedAt: '2026-12-23',
+      },
+      {
+        name: '我願一直向著陽光の博客',
+        url: 'https://wyyzxzyg.cn',
+        logo: '',
+        description: '基于 WordPress 搭建的个人博客。',
+        category: '技术博客',
+        status: 'online',
+        linkedBack: true,
+        clicks: 0,
+        updatedAt: '2026-12-23',
+      },
+      {
+        name: '技术博客（VuePress 版）',
+        url: 'https://blogs.wyyzxzyg.cn',
+        logo: '',
+        description: '基于 VuePress 搭建的技术博客。',
+        category: '技术博客',
+        status: 'online',
+        linkedBack: true,
+        clicks: 0,
+        updatedAt: '2026-12-20',
+      },
+      {
+        name: '橘络下载站',
+        url: 'https://download.juluo.org',
+        logo: '',
+        description: '提供计算机及其他网络资源下载。',
+        category: '资源站点',
+        status: 'online',
+        linkedBack: false,
+        clicks: 0,
+        updatedAt: '2026-12-18',
+      },
+    ],
+  },
+
   statement: ["Copyright © 2025 我願一直向著陽光."],
 }
 

@@ -9,6 +9,7 @@ import config from './config.js';
 import { getCookie } from './utils/cookieUtils.js';
 import { setMeta,getFormattedTime,getFormattedDate,dataConsole } from './utils/common.js';
 import { useDisplay } from 'vuetify'
+import { navigate } from './router.js'
 
 export default {
   components: {
@@ -190,6 +191,10 @@ export default {
   
   methods: {
     getCookie,setMeta,getFormattedTime,getFormattedDate,dataConsole,
+
+    goFriends() {
+      navigate('/友情链接');
+    },
 
     setMainProperty(imageurl){
       const root = document.documentElement;

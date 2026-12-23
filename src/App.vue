@@ -84,6 +84,13 @@
                     </v-col>
                     </v-row>
 
+                    <v-row align="center" justify="center" class="ma-0">
+                      <v-col class="pa-1" cols="auto">
+                        <v-btn variant="tonal" color="var(--leleo-vcard-color)" size="small"
+                          prepend-icon="mdi-link-variant" class="ma-1" @click="goFriends">友情链接</v-btn>
+                      </v-col>
+                    </v-row>
+
                     <v-row align="center" justify="center" class="setting">
                     <v-col class="ma-1" cols="auto">
                         <v-speed-dial
