@@ -57,6 +57,9 @@
             </button>
           </div>
           <div class="admin-actions">
+            <v-btn variant="tonal" size="small" :loading="refreshing" prepend-icon="mdi-access-point-check" @click="refreshAllAlive">
+              刷新状态
+            </v-btn>
             <v-btn variant="tonal" size="small" :loading="loading" prepend-icon="mdi-refresh" @click="loadLinks">
               刷新
             </v-btn>
@@ -95,10 +98,12 @@
               <span class="admin-cell">{{ item.category }}</span>
               <span class="admin-cell">
                 <span class="st" :class="'st-' + item.status">{{ statusText(item.status) }}</span>
+                <span class="st" :class="aliveClass(item.alive)" style="margin-left: 6px;">{{ aliveText(item.alive) }}</span>
               </span>
               <span class="admin-cell">{{ item.clicks || 0 }}</span>
               <span class="admin-cell">{{ fmtDate(item.updatedAt) }}</span>
               <div class="admin-ops">
+                <v-btn size="x-small" variant="tonal" @click="refreshAlive(item)">检测</v-btn>
                 <v-btn
                   v-if="item.status !== 'approved'"
                   size="x-small"
@@ -161,6 +166,7 @@ export default {
       links: [],
       loading: false,
       error: '',
+      refreshing: false,
       statusFilter: 'all',
       filters: [
         { label: '全部', value: 'all' },
@@ -278,6 +284,59 @@ export default {
         this.toast('网络错误')
       }
     },
+    async detectAlive(url) {
+      try {
+        const r = await this.api('/api/detect', {
+          method: 'POST',
+          body: JSON.stringify({ domain: url }),
+        })
+        if (r.ok && r.data) return r.data.alive || (r.data.online === false ? 'offline' : 'online')
+        return null
+      } catch (e) {
+        return null
+      }
+    },
+    async refreshAlive(item) {
+      const alive = await this.detectAlive(item.url)
+      if (!alive) {
+        this.toast('检测失败')
+        return
+      }
+      try {
+        const r = await this.api('/api/admin/' + encodeURIComponent(item.id), {
+          method: 'PATCH',
+          body: JSON.stringify({ alive }),
+        })
+        if (r.ok) {
+          item.alive = alive
+          this.toast('状态已更新：' + this.aliveText(alive))
+        } else {
+          this.toast('更新失败')
+        }
+      } catch (e) {
+        this.toast('网络错误')
+      }
+    },
+    async refreshAllAlive() {
+      this.refreshing = true
+      for (const item of this.links) {
+        const alive = await this.detectAlive(item.url)
+        if (alive) {
+          try {
+            await this.api('/api/admin/' + encodeURIComponent(item.id), {
+              method: 'PATCH',
+              body: JSON.stringify({ alive }),
+            })
+            item.alive = alive
+          } catch (e) {
+            /* ignore */
+          }
+        }
+      }
+      this.refreshing = false
+      await this.loadLinks()
+      this.toast('状态刷新完成')
+    },
     async remove(item) {
       if (!window.confirm(`确定删除「${item.name}」？`)) return
       try {
@@ -326,6 +385,16 @@ export default {
       if (s === 'approved') return '已通过'
       if (s === 'rejected') return '已拒绝'
       return '待审核'
+    },
+    aliveText(a) {
+      if (a === 'online') return '在线'
+      if (a === 'offline') return '离线'
+      return '未知'
+    },
+    aliveClass(a) {
+      if (a === 'online') return 'st-approved'
+      if (a === 'offline') return 'st-rejected'
+      return 'st-pending'
     },
     fmtDate(ts) {
       if (!ts) return '-'

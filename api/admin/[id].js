@@ -15,6 +15,7 @@ export default async function handler(req, res) {
     const body = req.body || {}
     const item = list[idx]
     if (body.status && ['pending', 'approved', 'rejected'].includes(body.status)) item.status = body.status
+    if (body.alive && ['online', 'offline', 'unknown'].includes(body.alive)) item.alive = body.alive
     if (body.name !== undefined) item.name = cleanText(body.name, 80)
     if (body.description !== undefined) item.description = cleanText(body.description, 300)
     if (body.category !== undefined) item.category = cleanText(body.category, 20)

@@ -191,49 +191,59 @@ export async function detectFriendLink(input, options = {}) {
   }
 
   try {
-    let meta
-    let httpStatus = 200
     const api = options.detectApi
+    let meta = null
+    let httpStatus = 0
+    let alive = null
 
+    // 1) 优先走服务端检测接口
     if (api) {
-      const res = await fetch(api, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ domain: info.host }),
-      })
-      if (!res.ok) throw new Error('接口返回 ' + res.status)
-      const data = await res.json()
-      meta = {
-        name: data.title || data.name || '',
-        description: data.description || '',
-        icon: data.logo || '',
-      }
-      httpStatus = data.online === false ? 0 : 200
-    } else {
-      let meta2 = null
-      let statusCode = 200
       try {
-        const r = await fetchViaMicrolink(info.url)
-        meta2 = r.meta
-        statusCode = r.httpStatus
+        const res = await fetch(api, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain: info.host }),
+        })
+        if (res.ok) {
+          const data = await res.json()
+          if (data && (data.alive || data.online !== undefined || data.ok)) {
+            meta = {
+              name: data.title || data.name || '',
+              description: data.description || '',
+              icon: data.logo || '',
+            }
+            alive = data.alive || (data.online === false ? 'offline' : 'online')
+            httpStatus = data.status || (alive === 'online' ? 200 : 0)
+          }
+        }
       } catch (e) {
-        const r = await fetchViaProxy(info.url)
-        meta2 = parseHtml(r.text, info.url)
-        statusCode = r.httpStatus
+        alive = null
       }
-      meta = meta2
-      httpStatus = statusCode
     }
 
-    const online = httpStatus >= 200 && httpStatus < 400
+    // 2) 服务端失败时，浏览器端公共接口兜底
+    if (!meta || !alive) {
+      try {
+        const r = await fetchViaMicrolink(info.url)
+        meta = r.meta
+        httpStatus = r.httpStatus
+        alive = 'online'
+      } catch (e) {
+        const r = await fetchViaProxy(info.url)
+        meta = parseHtml(r.text, info.url)
+        httpStatus = r.httpStatus
+        alive = httpStatus > 0 ? 'online' : 'offline'
+      }
+    }
+
     return {
       ...base,
       ok: true,
-      status: online ? 'online' : 'offline',
+      status: alive,
       httpStatus,
-      name: meta.name || info.host,
-      description: meta.description || '',
-      logo: meta.icon || faviconFor(info.host),
+      name: (meta && meta.name) || info.host,
+      description: (meta && meta.description) || '',
+      logo: (meta && meta.icon) || faviconFor(info.host),
     }
   } catch (e) {
     return {
